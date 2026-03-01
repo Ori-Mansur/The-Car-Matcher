@@ -1,0 +1,18 @@
+:root {
+  /* The Palette we discussed */
+  --color-primary: #2563eb;
+  --color-dark: #0f172a;
+  --color-accent: #10b981;
+  --color-warning: #fbbf24;
+  --color-bg: #f8fafc;
+  
+  /* The Spacing & Radius "Laws" */
+  --radius-huge: 2.5rem;
+  --radius-large: 1.5rem;
+  --spacing-section: 5rem;
+  --shadow-dignity: 0 25px 50px -12px rgba(15, 23, 42, 0.1);
+  
+  /* Typography */
+  --font-main: "Plus Jakarta Sans", sans-serif;
+  --font-code: "JetBrains Mono", monospace;
+}

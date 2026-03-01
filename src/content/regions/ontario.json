@@ -1,0 +1,30 @@
+{
+  "id": "on-ca",
+  "name": "Ontario",
+  "locale": "en-CA",
+  "currency": "CAD",
+  "taxRate": 0.13,
+  "taxName": "HST",
+  "isPlateMode": false,
+  "hero": {
+    "title": "Find a car you can actually trust in Ontario.",
+    "subtitle": "Transparent pricing. Vouched by your neighbors in Newmarket."
+  },
+  "trustMarkers": [
+    {
+      "title": "True Price",
+      "icon": "🏷️",
+      "description": "Includes 13% HST and Licensing. No hidden 'admin' fees."
+    },
+    {
+      "title": "Vouched",
+      "icon": "🛡️",
+      "description": "Our invitation policy ensures you deal with real people."
+    }
+  ],
+  "sellingInsights": {
+    "vinNudge": "We'll use your VIN to pull local Ontario 'Lean Insights'.",
+    "trustTip": "Sellers in Ontario who disclose specific engine tech build trust 24% faster.",
+    "policyNote": "Your private data is never forced. We only use this VIN to confirm the build sheet for your neighbors."
+  }
+}

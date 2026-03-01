@@ -1,0 +1,59 @@
+---
+// src/components/core/TrustCard.astro
+interface Props {
+  title: string;
+  icon: string;
+  desc: string;
+  level?: 'human' | 'owner' | 'partner';
+  status?: 'vouched' | 'pending' | 'none';
+}
+
+const { title, icon, desc, level, status = 'none' } = Astro.props;
+
+// Friendly status mapping - No "Failed" or "Red X"
+const statusLabels = {
+  vouched: "Community Confirmed",
+  pending: "Verification Invited",
+  none: "Owner Provided"
+};
+
+const statusColors = {
+  vouched: "bg-green-50 text-green-700 border-green-200",
+  pending: "bg-blue-50 text-blue-700 border-blue-200",
+  none: "bg-slate-50 text-slate-500 border-slate-200"
+};
+---
+
+<div class="relative group p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300">
+  <div class="flex items-start justify-between mb-4">
+    <div class="text-3xl bg-slate-50 w-12 h-12 flex items-center justify-center rounded-xl group-hover:scale-110 transition-transform">
+      {icon}
+    </div>
+    
+    {level && (
+      <span class={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border ${statusColors[status]}`}>
+        {statusLabels[status]}
+      </span>
+    )}
+  </div>
+
+  <h3 class="text-lg font-bold text-slate-900 mb-2">{title}</h3>
+  <p class="text-sm text-slate-600 leading-relaxed mb-4">
+    {desc}
+  </p>
+
+  {status === 'none' && (
+    <button class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group">
+      <span>Be the first to vouch</span>
+      <span class="group-hover:translate-x-1 transition-transform">→</span>
+    </button>
+  )}
+  
+  {status === 'vouched' && (
+    <div class="flex -space-x-2 overflow-hidden">
+      <div class="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-slate-200 flex items-center justify-center text-[10px]">👤</div>
+      <div class="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-slate-300 flex items-center justify-center text-[10px]">👤</div>
+      <span class="pl-4 text-[10px] self-center font-medium text-slate-400">Vouched by neighbors</span>
+    </div>
+  )}
+</div>

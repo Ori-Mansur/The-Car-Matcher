@@ -1,16 +1,109 @@
 ---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import TrustCard from '../components/core/TrustCard.astro';
+import HeroSearch from '../components/search/HeroSearch.vue';
 
+const region = await getEntry('regions', 'ontario');
+if (!region) {
+  throw new Error("Region not found");
+}
+const { name, hero, trustMarkers } = region.data;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title={`The Car Matcher | ${name}`}>
+  <main class="page-container">
+    
+    <section class="hero-section">
+      <div class="hero-glow"></div>
+      
+      <header class="hero-header">
+        <h1 class="hero-title">{hero.title}</h1>
+        <p class="hero-subtitle">{hero.subtitle}</p>
+      </header>
+      
+      <div class="search-wrapper">
+        <HeroSearch client:load />
+      </div>
+    </section>
+
+    <section class="trust-grid">
+      {trustMarkers.map((marker) => (
+        <TrustCard 
+          title={marker.title}
+          icon={marker.icon}
+          desc={marker.description}
+        />
+      ))}
+    </section>
+
+  </main>
+</Layout>
+
+<style>
+  .page-container {
+    max-width: 80rem; /* 1280px */
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .hero-section {
+    position: relative;
+    padding: 6rem 0 4rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* Decorative Glow behind the search */
+  .hero-glow {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40rem;
+    height: 20rem;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero-header {
+    max-width: 50rem;
+    margin: 0 auto 3.5rem;
+  }
+
+  .hero-title {
+    /* Uses the Jakarta Sans styles from global.css automatically */
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--color-slate-600);
+    max-width: 35rem;
+    margin: 0 auto;
+  }
+
+  .search-wrapper {
+    position: relative;
+    z-index: 10;
+  }
+
+  .trust-grid {
+    display: grid;
+    gap: 2rem;
+    padding: 4rem 0;
+  }
+
+  @media (min-width: 768px) {
+    .trust-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .trust-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

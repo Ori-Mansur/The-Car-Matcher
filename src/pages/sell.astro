@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ListingForm from '../components/sell/ListingForm.vue';
+import { getEntry } from 'astro:content';
+
+// 1. Fetch the specific regional data (e.g., 'ontario')
+const region = await getEntry('regions', 'ontario');
+
+if (!region) {
+  throw new Error("Region not found");
+}
+---
+
+<Layout title="Create Listing">
+  <ListingForm client:load regionData={region.data} />
+</Layout>

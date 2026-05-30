@@ -46,6 +46,14 @@ const normalizeHybrid = (marketData, nhtsaData, vin, regionId) => {
     has_adaptive_cruise: hasFeature(['Adaptive Cruise', 'ACC']),
     has_blind_spot_monitor: hasFeature(['Blind Spot Monitor']),
     has_lane_keep_assist: hasFeature(['Lane Keeping Assistance', 'LKA']),
+    has_heated_seats: hasFeature(['Heated Seats', 'Heated Front Seats', 'Front Heated Seats']),
+    has_heated_steering: hasFeature(['Heated Steering Wheel']),
+    has_sunroof: hasFeature(['Sunroof', 'Moonroof', 'Panoramic Roof', 'Power Sunroof']),
+    has_navigation: hasFeature(['Navigation System', 'GPS Navigation', 'Navigation']),
+    has_backup_camera: hasFeature(['Backup Camera', 'Rear View Camera', 'Rearview Camera', 'Rear Camera']),
+    has_remote_start: hasFeature(['Remote Start', 'Remote Engine Start']),
+    has_third_row: hasFeature(['Third Row Seating', '3rd Row Seating', 'Third Row']),
+    has_ventilated_seats: hasFeature(['Ventilated Seats', 'Cooled Seats', 'Ventilated Front Seats']),
 
     // Performance/Value Data
     city_mpg: marketData.city_mpg || null,

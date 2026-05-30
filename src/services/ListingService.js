@@ -29,10 +29,34 @@ export const ListingService = {
         history_link: listingData.documents.history,
         vehicle_vin: listingData.vehicle.vin,
         user_id: user.id,
-        region_id: listingData.regionId
-      }]);
+        region_id: listingData.regionId,
+        condition: listingData.condition,
+        description: listingData.description
+      }])
+      .select('id')
+      .single();
 
     if (error) throw error;
+    return data; // { id: '...' }
+  },
+
+  async getAll(regionId) {
+    const { data, error } = await supabase
+      .from('listings')
+      .select('*, vehicle:vehicles(*)')
+      .eq('region_id', regionId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  },
+
+  async getById(id) {
+    const { data, error } = await supabase
+      .from('listings')
+      .select('*, vehicle:vehicles(*)')
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
     return data;
-  }
+  },
 };

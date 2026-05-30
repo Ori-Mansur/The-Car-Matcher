@@ -31,12 +31,11 @@ const isLink = computed(() => {
 });
 
 const handleSearch = () => {
+  if (!query.value.trim()) return;
   if (isLink.value) {
-    console.log("Analyzing link:", query.value);
-    // Move to Analysis Page
+    window.location.href = '/analyze?url=' + encodeURIComponent(query.value);
   } else {
-    console.log("Searching for:", query.value);
-    // Move to Search Results
+    window.location.href = '/buy?q=' + encodeURIComponent(query.value);
   }
 };
 </script>

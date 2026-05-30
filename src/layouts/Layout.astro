@@ -7,7 +7,8 @@ interface Props {
 }
 
 const { title } = Astro.props;
-const currentRegion = "Ontario, CA"; 
+const currentRegion = "Ontario, CA";
+const path = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -28,9 +29,9 @@ const currentRegion = "Ontario, CA";
                 </a>
 
                 <div class="nav-links">
-                    <a href="/buy" class="nav-item">Buy</a>
-                    <a href="/sell" class="nav-item">Sell</a>
-                    <a href="/analyze" class="nav-item active">Analyze Link</a>
+                    <a href="/buy" class={`nav-item${path === '/buy' || path.startsWith('/listings/') ? ' active' : ''}`}>Buy</a>
+                    <a href="/sell" class={`nav-item${path === '/sell' ? ' active' : ''}`}>Sell</a>
+                    <a href="/analyze" class={`nav-item${path === '/analyze' ? ' active' : ''}`}>Analyze Link</a>
                 </div>
 
                 <div class="header-actions">

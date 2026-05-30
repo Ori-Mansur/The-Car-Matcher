@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BrowseListings from '../components/marketplace/BrowseListings.vue';
+import { getEntry } from 'astro:content';
+
+const region = await getEntry('regions', 'ontario');
+if (!region) throw new Error('Region not found');
+---
+
+<Layout title="Buy a Car | The Car Matcher">
+  <BrowseListings client:load regionData={region.data} />
+</Layout>

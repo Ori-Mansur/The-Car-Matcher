@@ -1,0 +1,347 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ImageCarousel from '../../components/core/ImageCarousel.vue';
+import { ListingService } from '../../services/ListingService';
+
+// Static output: getStaticPaths builds all current listing pages.
+// In dev, Astro calls this per-request so new listings appear instantly.
+export async function getStaticPaths() {
+  try {
+    const listings = await ListingService.getAll('on-ca');
+    return listings.map(l => ({
+      params: { id: String(l.id) },
+      props: { listing: l },
+    }));
+  } catch {
+    return [];
+  }
+}
+
+const { listing } = Astro.props;
+if (!listing) return Astro.redirect('/buy');
+
+const v = listing.vehicle ?? {};
+const carouselImages = (listing.images ?? []).map((url) => ({ url }));
+
+const formatPrice = (p) =>
+  p
+    ? new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(p)
+    : 'Price TBD';
+
+const formatKm = (km) =>
+  km ? new Intl.NumberFormat('en-CA').format(km) + ' km' : null;
+
+const features = [
+  { key: 'has_heated_seats',      label: 'Heated Seats' },
+  { key: 'has_heated_steering',   label: 'Heated Steering' },
+  { key: 'has_leather_seats',     label: 'Leather Seats' },
+  { key: 'has_ventilated_seats',  label: 'Ventilated Seats' },
+  { key: 'has_sunroof',           label: 'Sunroof / Moonroof' },
+  { key: 'has_apple_carplay',     label: 'Apple CarPlay' },
+  { key: 'has_android_auto',      label: 'Android Auto' },
+  { key: 'has_navigation',        label: 'Navigation' },
+  { key: 'has_backup_camera',     label: 'Backup Camera' },
+  { key: 'has_360_camera',        label: '360° Camera' },
+  { key: 'has_remote_start',      label: 'Remote Start' },
+  { key: 'has_adaptive_cruise',   label: 'Adaptive Cruise' },
+  { key: 'has_blind_spot_monitor', label: 'Blind Spot Monitor' },
+  { key: 'has_lane_keep_assist',  label: 'Lane Keep Assist' },
+  { key: 'has_third_row',         label: 'Third Row Seating' },
+];
+const activeFeatures = features.filter(f => v[f.key] === true);
+
+const condClass = listing.condition
+  ? `cond-${listing.condition.toLowerCase()}`
+  : '';
+---
+
+<Layout title={`${listing.title} | The Car Matcher`}>
+  <div class="detail-root">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a href="/buy" class="back-link">← Back to listings</a>
+    </nav>
+
+    <div class="detail-grid">
+
+      <!-- Left: Gallery -->
+      <div class="gallery-col">
+        <div class="carousel-wrap">
+          <ImageCarousel client:load images={carouselImages} aspectRatio="16/9" />
+        </div>
+      </div>
+
+      <!-- Right: Info panel -->
+      <div class="info-col">
+        <p class="listing-price">{formatPrice(listing.price)}</p>
+        <h1 class="listing-title">{listing.title}</h1>
+
+        <div class="meta-row">
+          {formatKm(listing.mileage) && (
+            <span class="meta-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {formatKm(listing.mileage)}
+            </span>
+          )}
+          {listing.condition && (
+            <span class={`cond-badge ${condClass}`}>{listing.condition}</span>
+          )}
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="trust-row">
+          <span class="trust-badge badge-verified">✓ Build Verified</span>
+          {listing.history_link && (
+            <a href={listing.history_link} class="trust-badge badge-history" target="_blank" rel="noopener">
+              History Report →
+            </a>
+          )}
+        </div>
+
+        <!-- Specs Grid -->
+        <div class="section">
+          <h3 class="section-title">Vehicle Specs</h3>
+          <div class="specs-grid">
+            {v.year      && <div class="spec-item"><span class="spec-label">Year</span><span class="spec-val">{v.year}</span></div>}
+            {v.make      && <div class="spec-item"><span class="spec-label">Make</span><span class="spec-val">{v.make}</span></div>}
+            {v.model     && <div class="spec-item"><span class="spec-label">Model</span><span class="spec-val">{v.model}</span></div>}
+            {v.trim      && <div class="spec-item"><span class="spec-label">Trim</span><span class="spec-val">{v.trim}</span></div>}
+            {v.body_style && <div class="spec-item"><span class="spec-label">Body</span><span class="spec-val">{v.body_style}</span></div>}
+            {v.engine_type && <div class="spec-item"><span class="spec-label">Engine</span><span class="spec-val">{v.engine_type}</span></div>}
+            {v.drive_type  && <div class="spec-item"><span class="spec-label">Drive</span><span class="spec-val">{v.drive_type}</span></div>}
+            {v.fuel_type   && <div class="spec-item"><span class="spec-label">Fuel</span><span class="spec-val">{v.fuel_type}</span></div>}
+            {v.doors       && <div class="spec-item"><span class="spec-label">Doors</span><span class="spec-val">{v.doors}</span></div>}
+            {v.seats       && <div class="spec-item"><span class="spec-label">Seats</span><span class="spec-val">{v.seats}</span></div>}
+            {v.exterior_color_name && <div class="spec-item"><span class="spec-label">Exterior</span><span class="spec-val">{v.exterior_color_name}</span></div>}
+            {v.interior_color_name && <div class="spec-item"><span class="spec-label">Interior</span><span class="spec-val">{v.interior_color_name}</span></div>}
+          </div>
+        </div>
+
+        <!-- Features & Equipment -->
+        {activeFeatures.length > 0 && (
+          <div class="section">
+            <h3 class="section-title">Features & Equipment</h3>
+            <div class="features-tags">
+              {activeFeatures.map(f => (
+                <span class="feat-tag">{f.label}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <!-- Description -->
+        {listing.description && (
+          <div class="section">
+            <h3 class="section-title">About This Car</h3>
+            <p class="description">{listing.description}</p>
+          </div>
+        )}
+
+        <!-- Contact CTA -->
+        <button class="btn-contact">Contact Seller</button>
+      </div>
+
+    </div>
+  </div>
+</Layout>
+
+<style>
+.detail-root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* Breadcrumb */
+.breadcrumb { margin-bottom: 1.5rem; }
+.back-link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* Two-column grid */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+@media (min-width: 900px) {
+  .detail-grid { grid-template-columns: 1.2fr 1fr; align-items: start; }
+}
+
+/* Gallery */
+.gallery-col {}
+.carousel-wrap {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  position: sticky;
+  top: 80px;
+}
+
+/* Info panel */
+.info-col {}
+
+.listing-price {
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: #2563eb;
+  margin: 0 0 0.35rem;
+  line-height: 1;
+}
+
+.listing-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0 0 1rem;
+  line-height: 1.3;
+}
+
+/* Meta row */
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Condition badge */
+.cond-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cond-excellent { background: #d1fae5; color: #065f46; }
+.cond-good      { background: #dbeafe; color: #1e40af; }
+.cond-fair      { background: #fef3c7; color: #92400e; }
+.cond-poor      { background: #fee2e2; color: #991b1b; }
+
+/* Trust badges */
+.trust-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+.trust-badge {
+  padding: 0.375rem 0.875rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.badge-verified {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+.badge-history {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  transition: background 0.15s;
+}
+.badge-history:hover { background: #dbeafe; }
+
+/* Sections */
+.section {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+.section:last-of-type { border-bottom: none; }
+
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.875rem;
+}
+
+/* Specs grid */
+.specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 10px;
+  padding: 0.6rem 0.875rem;
+}
+.spec-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+.spec-val {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* Features tags */
+.features-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.feat-tag {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Description */
+.description {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* CTA */
+.btn-contact {
+  width: 100%;
+  padding: 1rem;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s;
+  margin-top: 0.5rem;
+}
+.btn-contact:hover { background: #1d4ed8; }
+</style>
